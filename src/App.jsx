@@ -31,7 +31,7 @@ export default function App() {
     const [showMesh, setShowMesh] = useState(false)
     const [transparent, setTransparent] = useState(false)
 
-    const isCustom = selectedId === 'custom'
+    const isCustom = selectedId === 'custom' || selectedId === 'custom-implicit'
     const quadric = useMemo(() => QUADRICS.find(q => q.id === selectedId), [selectedId])
 
     // Compile custom expression
@@ -88,6 +88,15 @@ export default function App() {
     const handleSurfaceChange = useCallback((id) => {
         if (id === 'custom') {
             setSelectedId('custom')
+            setCustomExpr('x^2 + y^2')
+            setTraceX({ enabled: false, value: 0 })
+            setTraceY({ enabled: false, value: 0 })
+            setTraceZ({ enabled: false, value: 0 })
+            return
+        }
+        if (id === 'custom-implicit') {
+            setSelectedId('custom-implicit')
+            setCustomExpr('x^2 + y^2 + z^2 = 1')
             setTraceX({ enabled: false, value: 0 })
             setTraceY({ enabled: false, value: 0 })
             setTraceZ({ enabled: false, value: 0 })
@@ -119,8 +128,16 @@ export default function App() {
     const formulaDisplay = useMemo(() => {
         if (!isCustom) return quadric?.formula
         if (!customExpr) return ''
-        if (customExpr.includes('=')) return customExpr
-        return `z = ${customExpr}`
+        // Convert user expression to basic LaTeX
+        let tex = customExpr
+            .replace(/\*\*/g, '^')
+            .replace(/\*/g, ' \\cdot ')
+            .replace(/sqrt\(([^)]+)\)/g, '\\sqrt{$1}')
+            .replace(/pi/g, '\\pi')
+        if (!tex.includes('=')) {
+            tex = `z = ${tex}`
+        }
+        return tex
     }, [isCustom, customExpr, quadric])
 
     return (

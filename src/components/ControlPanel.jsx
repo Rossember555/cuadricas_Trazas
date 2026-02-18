@@ -1,5 +1,7 @@
-import React, { useState } from 'react'
+import React, { useState, useRef, useEffect } from 'react'
 import { CUSTOM_PRESETS } from '../engine/customEngine'
+import katex from 'katex'
+import 'katex/dist/katex.min.css'
 
 export default function ControlPanel({
     quadrics,
@@ -45,13 +47,14 @@ export default function ControlPanel({
                     </optgroup>
                     <optgroup label="Personalizado">
                         <option value="custom">✏ Ecuación personalizada</option>
+                        <option value="custom-implicit">🔮 Modo implícito</option>
                     </optgroup>
                 </select>
 
                 {/* Formula display */}
                 {formula && (
                     <div className="formula-display">
-                        <span className="formula-text">{formula}</span>
+                        <LatexFormula tex={formula} />
                     </div>
                 )}
             </div>
@@ -64,11 +67,7 @@ export default function ControlPanel({
                         Ecuación {isImplicit ? 'F(x,y,z) = 0' : 'z = f(x, y)'}
                     </div>
 
-                    {isImplicit && (
-                        <div className="mode-badge implicit">
-                            Modo implícito · Marching Cubes
-                        </div>
-                    )}
+
 
                     <div className="custom-equation-input">
                         <input
@@ -176,7 +175,7 @@ export default function ControlPanel({
 
                 <TraceControl
                     axis="y"
-                    color="#3b82f6"
+                    color="#22c55e"
                     label="y = k"
                     enabled={traceY.enabled}
                     value={traceY.value}
@@ -188,7 +187,7 @@ export default function ControlPanel({
 
                 <TraceControl
                     axis="z"
-                    color="#22c55e"
+                    color="#3b82f6"
                     label="z = k"
                     enabled={traceZ.enabled}
                     value={traceZ.value}
@@ -314,4 +313,22 @@ function TraceControl({ axis, color, label, enabled, value, min, max, onToggle, 
             )}
         </div>
     )
+}
+
+function LatexFormula({ tex }) {
+    const ref = useRef(null)
+    useEffect(() => {
+        if (ref.current && tex) {
+            try {
+                katex.render(tex, ref.current, {
+                    throwOnError: false,
+                    displayMode: true,
+                    trust: true,
+                })
+            } catch (e) {
+                ref.current.textContent = tex
+            }
+        }
+    }, [tex])
+    return <span ref={ref} className="formula-text" />
 }

@@ -438,8 +438,60 @@ export function generateImplicitTrace(evalFn, plane, k, bounds, steps = 200) {
 
     if (chains.length === 0) return null
 
+    // Merge fragmented chains whose endpoints are close together
+    const mergeThreshold = du * 2.5  // allow small gaps from numerical precision
+    let merged = true
+    while (merged) {
+        merged = false
+        for (let i = 0; i < chains.length; i++) {
+            if (!chains[i] || chains[i].length < 2) continue
+            const headI = chains[i][0]
+            const tailI = chains[i][chains[i].length - 1]
+
+            for (let j = i + 1; j < chains.length; j++) {
+                if (!chains[j] || chains[j].length < 2) continue
+                const headJ = chains[j][0]
+                const tailJ = chains[j][chains[j].length - 1]
+
+                const dist = (a, b) => Math.sqrt(
+                    (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2
+                )
+
+                if (dist(tailI, headJ) < mergeThreshold) {
+                    // Append j to end of i
+                    chains[i] = chains[i].concat(chains[j])
+                    chains[j] = null
+                    merged = true
+                    break
+                } else if (dist(tailI, tailJ) < mergeThreshold) {
+                    // Reverse j and append to end of i
+                    chains[i] = chains[i].concat(chains[j].reverse())
+                    chains[j] = null
+                    merged = true
+                    break
+                } else if (dist(headI, headJ) < mergeThreshold) {
+                    // Reverse i and append j
+                    chains[i] = chains[i].reverse().concat(chains[j])
+                    chains[j] = null
+                    merged = true
+                    break
+                } else if (dist(headI, tailJ) < mergeThreshold) {
+                    // Prepend j to start of i
+                    chains[i] = chains[j].concat(chains[i])
+                    chains[j] = null
+                    merged = true
+                    break
+                }
+            }
+            if (merged) break
+        }
+    }
+
+    const finalChains = chains.filter(c => c && c.length >= 2)
+    if (finalChains.length === 0) return null
+
     // Each chain is a contiguous polyline
-    const result = { chains }
+    const result = { chains: finalChains }
     result._ordered = true
     return result
 }

@@ -39,9 +39,9 @@ function AxisLines() {
             0, 0, -20, 0, 0, 20,
         ])
         const colors = new Float32Array([
-            1, 0.3, 0.3, 1, 0.3, 0.3,
             0.3, 0.8, 0.3, 0.3, 0.8, 0.3,
             0.3, 0.5, 1, 0.3, 0.5, 1,
+            1, 0.3, 0.3, 1, 0.3, 0.3,
         ])
         const geometry = new THREE.BufferGeometry()
         geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
@@ -54,6 +54,48 @@ function AxisLines() {
             <bufferGeometry />
             <lineBasicMaterial vertexColors opacity={0.5} transparent />
         </lineSegments>
+    )
+}
+
+function AxisLabel({ text, position, color }) {
+    const texture = useMemo(() => {
+        const canvas = document.createElement('canvas')
+        canvas.width = 256
+        canvas.height = 128
+        const ctx = canvas.getContext('2d')
+        ctx.clearRect(0, 0, 256, 128)
+        ctx.font = 'bold 96px Inter, Arial, sans-serif'
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        ctx.fillStyle = color
+        ctx.fillText(text, 128, 64)
+        const tex = new THREE.CanvasTexture(canvas)
+        return tex
+    }, [text, color])
+
+    useEffect(() => {
+        return () => texture.dispose()
+    }, [texture])
+
+    return (
+        <sprite position={position} scale={[1, 0.5, 1]}>
+            <spriteMaterial
+                map={texture}
+                transparent={true}
+                depthTest={false}
+                sizeAttenuation={true}
+            />
+        </sprite>
+    )
+}
+
+function AxisLabels() {
+    return (
+        <group>
+            <AxisLabel text="Y" position={[6, 0, 0]} color="#4dcc4d" />
+            <AxisLabel text="Z" position={[0, 6, 0]} color="#4d80ff" />
+            <AxisLabel text="X" position={[0, 0, 6]} color="#ff4d4d" />
+        </group>
     )
 }
 
@@ -104,11 +146,11 @@ export default function Scene({
         if (!quadric) return { x: null, y: null, z: null }
         const result = { x: null, y: null, z: null }
         try {
-            if (traceX.enabled && quadric.traceYZ) {
-                result.x = quadric.traceYZ(params.a, params.b, params.c, traceX.value)
+            if (traceX.enabled && quadric.traceXZ) {
+                result.x = quadric.traceXZ(params.a, params.b, params.c, traceX.value)
             }
-            if (traceY.enabled && quadric.traceXZ) {
-                result.y = quadric.traceXZ(params.a, params.b, params.c, traceY.value)
+            if (traceY.enabled && quadric.traceYZ) {
+                result.y = quadric.traceYZ(params.a, params.b, params.c, traceY.value)
             }
             if (traceZ.enabled && quadric.traceXY) {
                 result.z = quadric.traceXY(params.a, params.b, params.c, traceZ.value)
@@ -133,6 +175,7 @@ export default function Scene({
             <Controls />
             <SimpleGrid />
             <AxisLines />
+            <AxisLabels />
 
             {meshData && showSurface && (
                 <QuadricMesh

@@ -7,7 +7,7 @@ const QUADRICS = [
     {
         id: 'ellipsoid',
         name: 'Elipsoide',
-        formula: 'x²/a² + y²/b² + z²/c² = 1',
+        formula: '\\frac{x^2}{a^2} + \\frac{y^2}{b^2} + \\frac{z^2}{c^2} = 1',
         params: { a: 2, b: 2, c: 3 },
         // Parametric: x=a·sinθ·cosφ, y=b·sinθ·sinφ, z=c·cosθ
         generate: (a, b, c, res) => {
@@ -52,7 +52,7 @@ const QUADRICS = [
     {
         id: 'hyperboloid1',
         name: 'Hiperboloide 1 Hoja',
-        formula: 'x²/a² + y²/b² − z²/c² = 1',
+        formula: '\\frac{x^2}{a^2} + \\frac{y^2}{b^2} - \\frac{z^2}{c^2} = 1',
         params: { a: 2, b: 2, c: 2 },
         generate: (a, b, c, res) => {
             const uSteps = res, vSteps = res
@@ -95,7 +95,7 @@ const QUADRICS = [
     {
         id: 'hyperboloid2',
         name: 'Hiperboloide 2 Hojas',
-        formula: '−x²/a² − y²/b² + z²/c² = 1',
+        formula: '-\\frac{x^2}{a^2} - \\frac{y^2}{b^2} + \\frac{z^2}{c^2} = 1',
         params: { a: 2, b: 2, c: 2 },
         generate: (a, b, c, res) => {
             const uSteps = res, vSteps = res
@@ -157,7 +157,7 @@ const QUADRICS = [
     {
         id: 'elliptic-cone',
         name: 'Cono Elíptico',
-        formula: 'x²/a² + y²/b² − z²/c² = 0',
+        formula: '\\frac{x^2}{a^2} + \\frac{y^2}{b^2} - \\frac{z^2}{c^2} = 0',
         params: { a: 2, b: 2, c: 3 },
         generate: (a, b, c, res) => {
             const uSteps = res, vSteps = res
@@ -200,7 +200,7 @@ const QUADRICS = [
     {
         id: 'elliptic-paraboloid',
         name: 'Paraboloide Elíptico',
-        formula: 'z = x²/a² + y²/b²',
+        formula: 'z = \\frac{x^2}{a^2} + \\frac{y^2}{b^2}',
         params: { a: 2, b: 2, c: 1 },
         generate: (a, b, _c, res) => {
             const uSteps = res, vSteps = res
@@ -239,7 +239,7 @@ const QUADRICS = [
     {
         id: 'hyperbolic-paraboloid',
         name: 'Paraboloide Hiperbólico',
-        formula: 'z = x²/a² − y²/b²',
+        formula: 'z = \\frac{x^2}{a^2} - \\frac{y^2}{b^2}',
         params: { a: 2, b: 2, c: 1 },
         generate: (a, b, _c, res) => {
             const uSteps = res, vSteps = res
@@ -291,7 +291,7 @@ const QUADRICS = [
     {
         id: 'elliptic-cylinder',
         name: 'Cilindro Elíptico',
-        formula: 'x²/a² + y²/b² = 1',
+        formula: '\\frac{x^2}{a^2} + \\frac{y^2}{b^2} = 1',
         params: { a: 2, b: 2, c: 3 },
         generate: (a, b, c, res) => {
             const uSteps = res, vSteps = res
@@ -322,6 +322,7 @@ const QUADRICS = [
             const x = a * Math.sqrt(r2)
             const pts = []
             pts.push(x, -c, k, x, c, k)
+            pts.push(NaN, NaN, NaN)
             pts.push(-x, -c, k, -x, c, k)
             return new Float32Array(pts)
         },
@@ -332,6 +333,7 @@ const QUADRICS = [
             const y = b * Math.sqrt(r2)
             const pts = []
             pts.push(k, -c, y, k, c, y)
+            pts.push(NaN, NaN, NaN)
             pts.push(k, -c, -y, k, c, -y)
             return new Float32Array(pts)
         },
@@ -339,7 +341,7 @@ const QUADRICS = [
     {
         id: 'parabolic-cylinder',
         name: 'Cilindro Parabólico',
-        formula: 'z = x²/a²',
+        formula: 'z = \\frac{x^2}{a^2}',
         params: { a: 2, b: 3, c: 3 },
         generate: (a, _b, c, res) => {
             const uSteps = res, vSteps = res
@@ -365,6 +367,7 @@ const QUADRICS = [
             const x = a * Math.sqrt(k)
             const pts = []
             pts.push(x, k, -c, x, k, c)
+            pts.push(NaN, NaN, NaN)
             pts.push(-x, k, -c, -x, k, c)
             return new Float32Array(pts)
         },
@@ -390,7 +393,7 @@ const QUADRICS = [
     {
         id: 'hyperbolic-cylinder',
         name: 'Cilindro Hiperbólico',
-        formula: 'x²/a² − y²/b² = 1',
+        formula: '\\frac{x^2}{a^2} - \\frac{y^2}{b^2} = 1',
         params: { a: 2, b: 2, c: 3 },
         generate: (a, b, c, res) => {
             const uSteps = res, vSteps = res
@@ -439,6 +442,7 @@ const QUADRICS = [
             const x = a * Math.sqrt(1 + (k * k) / (b * b))
             const pts = []
             pts.push(x, -c, k, x, c, k)
+            pts.push(NaN, NaN, NaN)
             pts.push(-x, -c, k, -x, c, k)
             return new Float32Array(pts)
         },
@@ -449,6 +453,7 @@ const QUADRICS = [
             const y = b * Math.sqrt(r2)
             const pts = []
             pts.push(k, -c, y, k, c, y)
+            pts.push(NaN, NaN, NaN)
             pts.push(k, -c, -y, k, c, -y)
             return new Float32Array(pts)
         },
@@ -456,7 +461,7 @@ const QUADRICS = [
     {
         id: 'sphere',
         name: 'Esfera',
-        formula: 'x² + y² + z² = r²',
+        formula: 'x^2 + y^2 + z^2 = r^2',
         params: { a: 2, b: 2, c: 2 },
         generate: (a, _b, _c, res) => {
             const uSteps = res, vSteps = res
@@ -615,7 +620,10 @@ function hyperbolaPoints(semi1, semi2, rhs, k, fixedAxis, planeType) {
         const B = semi2 * Math.sqrt(rhs)
         const tMax = 2.5
         // Branch 1 and 2
+        let firstBranch = true
         for (let branch = -1; branch <= 1; branch += 2) {
+            if (!firstBranch) pts.push(NaN, NaN, NaN)
+            firstBranch = false
             for (let i = 0; i <= steps; i++) {
                 const t = -tMax + (2 * tMax * i) / steps
                 if (fixedAxis === 'y') {
@@ -633,7 +641,10 @@ function hyperbolaPoints(semi1, semi2, rhs, k, fixedAxis, planeType) {
         const A = semi1 * Math.sqrt(absRhs)
         const B = semi2 * Math.sqrt(absRhs)
         const tMax = 2.5
+        let firstBranch2 = true
         for (let branch = -1; branch <= 1; branch += 2) {
+            if (!firstBranch2) pts.push(NaN, NaN, NaN)
+            firstBranch2 = false
             for (let i = 0; i <= steps; i++) {
                 const t = -tMax + (2 * tMax * i) / steps
                 if (fixedAxis === 'y') {
@@ -656,7 +667,10 @@ function hyperbolaPointsVert(semiX, semiZ, rhs, k, fixedAxis) {
     const tMax = 2.5
     const A = semiX * Math.sqrt(rhs)
     const B = semiZ * Math.sqrt(rhs)
+    let firstBranch = true
     for (let branch = -1; branch <= 1; branch += 2) {
+        if (!firstBranch) pts.push(NaN, NaN, NaN)
+        firstBranch = false
         for (let i = 0; i <= steps; i++) {
             const t = -tMax + (2 * tMax * i) / steps
             pts.push(A * Math.sinh(t), branch * B * Math.cosh(t), k)
@@ -671,7 +685,10 @@ function hyperbolaPointsVert2(semiY, semiZ, rhs, k, fixedAxis) {
     const tMax = 2.5
     const A = semiY * Math.sqrt(rhs)
     const B = semiZ * Math.sqrt(rhs)
+    let firstBranch = true
     for (let branch = -1; branch <= 1; branch += 2) {
+        if (!firstBranch) pts.push(NaN, NaN, NaN)
+        firstBranch = false
         for (let i = 0; i <= steps; i++) {
             const t = -tMax + (2 * tMax * i) / steps
             pts.push(k, branch * B * Math.cosh(t), A * Math.sinh(t))
@@ -685,7 +702,10 @@ function hyperbolaPointsHoriz(semiX, semiY, k) {
     const pts = []
     const steps = 100
     const tMax = 2.5
+    let firstBranch = true
     for (let branch = -1; branch <= 1; branch += 2) {
+        if (!firstBranch) pts.push(NaN, NaN, NaN)
+        firstBranch = false
         for (let i = 0; i <= steps; i++) {
             const t = -tMax + (2 * tMax * i) / steps
             pts.push(branch * semiX * Math.cosh(t), k, semiY * Math.sinh(t))

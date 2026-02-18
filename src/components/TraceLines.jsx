@@ -2,49 +2,72 @@ import React, { useMemo } from 'react'
 import * as THREE from 'three'
 
 const TRACE_COLORS = {
-    x: '#ef4444',  // red
-    y: '#3b82f6',  // blue
-    z: '#22c55e',  // green
+    x: '#ef4444',  // red   (depth axis)
+    y: '#22c55e',  // green (horizontal axis)
+    z: '#3b82f6',  // blue  (vertical axis)
 }
 
 const PLANE_OPACITY = 0.18
 const TUBE_RADIUS = 0.06
 
 /**
- * Renders a continuous curve trace (for explicit z=f(x,y) traces)
+ * Splits a Float32Array of xyz triplets into segments separated by NaN values.
+ * Returns an array of Vector3 arrays, one per continuous segment.
+ */
+function splitPositionsOnNaN(positions) {
+    const segments = []
+    let current = []
+    for (let i = 0; i < positions.length; i += 3) {
+        const x = positions[i], y = positions[i + 1], z = positions[i + 2]
+        if (isFinite(x) && isFinite(y) && isFinite(z)) {
+            const v = new THREE.Vector3(x, y, z)
+            if (current.length === 0 || v.distanceTo(current[current.length - 1]) > 0.01) {
+                current.push(v)
+            }
+        } else {
+            // NaN encountered — end current segment
+            if (current.length >= 2) {
+                segments.push(current)
+            }
+            current = []
+        }
+    }
+    if (current.length >= 2) {
+        segments.push(current)
+    }
+    return segments
+}
+
+/**
+ * Renders one or more continuous curve segments (for explicit z=f(x,y) traces).
+ * Automatically splits on NaN separators to handle multi-branch traces (hyperbolas, etc).
  */
 function TraceCurve({ positions, color }) {
-    const tubeGeo = useMemo(() => {
-        if (!positions || positions.length < 6) return null
-        const pts = []
-        for (let i = 0; i < positions.length; i += 3) {
-            const x = positions[i], y = positions[i + 1], z = positions[i + 2]
-            if (isFinite(x) && isFinite(y) && isFinite(z)) {
-                pts.push(new THREE.Vector3(x, y, z))
+    const tubeGeos = useMemo(() => {
+        if (!positions || positions.length < 6) return []
+        const segments = splitPositionsOnNaN(positions)
+        const geos = []
+        for (const seg of segments) {
+            try {
+                const curve = new THREE.CatmullRomCurve3(seg, false)
+                geos.push(new THREE.TubeGeometry(curve, Math.min(seg.length * 2, 300), TUBE_RADIUS, 6, false))
+            } catch {
+                // skip malformed segment
             }
         }
-        if (pts.length < 2) return null
-        const filtered = [pts[0]]
-        for (let i = 1; i < pts.length; i++) {
-            if (pts[i].distanceTo(filtered[filtered.length - 1]) > 0.01) {
-                filtered.push(pts[i])
-            }
-        }
-        if (filtered.length < 2) return null
-        try {
-            const curve = new THREE.CatmullRomCurve3(filtered, false)
-            return new THREE.TubeGeometry(curve, Math.min(filtered.length * 2, 300), TUBE_RADIUS, 6, false)
-        } catch {
-            return null
-        }
+        return geos
     }, [positions])
 
-    if (!tubeGeo) return null
+    if (tubeGeos.length === 0) return null
 
     return (
-        <mesh geometry={tubeGeo}>
-            <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.4} roughness={0.3} />
-        </mesh>
+        <group>
+            {tubeGeos.map((geo, i) => (
+                <mesh key={i} geometry={geo}>
+                    <meshStandardMaterial color={color} emissive={color} emissiveIntensity={0.4} roughness={0.3} />
+                </mesh>
+            ))}
+        </group>
     )
 }
 
@@ -128,10 +151,10 @@ function TraceLine({ traceData, color }) {
 export default function TraceLines({ traces, traceX, traceY, traceZ }) {
     return (
         <group>
-            {/* x = k plane (YZ plane) */}
+            {/* x = k plane (depth axis, scene_z) */}
             {traceX.enabled && (
                 <group>
-                    <mesh position={[traceX.value, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
+                    <mesh position={[0, 0, traceX.value]} rotation={[0, 0, 0]}>
                         <planeGeometry args={[30, 30]} />
                         <meshBasicMaterial
                             color={TRACE_COLORS.x}
@@ -147,10 +170,10 @@ export default function TraceLines({ traces, traceX, traceY, traceZ }) {
                 </group>
             )}
 
-            {/* y = k plane (XZ plane) */}
+            {/* y = k plane (horizontal axis, scene_x) */}
             {traceY.enabled && (
                 <group>
-                    <mesh position={[0, 0, traceY.value]} rotation={[0, 0, 0]}>
+                    <mesh position={[traceY.value, 0, 0]} rotation={[0, Math.PI / 2, 0]}>
                         <planeGeometry args={[30, 30]} />
                         <meshBasicMaterial
                             color={TRACE_COLORS.y}
@@ -166,7 +189,7 @@ export default function TraceLines({ traces, traceX, traceY, traceZ }) {
                 </group>
             )}
 
-            {/* z = k plane (XY plane — horizontal) */}
+            {/* z = k plane (vertical axis, scene_y) */}
             {traceZ.enabled && (
                 <group>
                     <mesh position={[0, traceZ.value, 0]} rotation={[-Math.PI / 2, 0, 0]}>
